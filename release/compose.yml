@@ -1,0 +1,48 @@
+name: jellyfin-sandbox
+services:
+  init:
+    image: HARNESS_IMAGE
+    network_mode: none
+    command: [python, /init.py]
+    volumes: [media:/media, auth:/auth, plugins:/plugins]
+  server:
+    image: ${SERVER_IMAGE:-jellyfin/jellyfin:12.4.20261026-211555@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771}
+    environment:
+      TZ: UTC
+      JELLYFIN_PublishedServerUrl: http://server:8096
+    volumes:
+      - media:/media:ro
+      - state:/config
+      - plugins:/config/plugins/Orbit
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  seed:
+    image: HARNESS_IMAGE
+    depends_on: [server]
+    environment: &env
+      SERVER_URL: http://server:8096
+    command: [python, /work/seed.py]
+    volumes: [auth:/auth:ro, client:/client]
+  check:
+    profiles: [test]
+    image: HARNESS_IMAGE
+    environment: *env
+    volumes: [client:/client]
+    command: [python, /work/effect.py]
+  ui:
+    image: HARNESS_IMAGE
+    depends_on: [server]
+    command: [python, /work/ui.py, "8096"]
+    networks: [default, display]
+    ports: ["127.0.0.1:${UI_PORT:-8096}:8080"]
+networks:
+  default:
+    internal: true
+  display: {}
+volumes:
+  media:
+  state:
+  auth:
+  client:
+  plugins:

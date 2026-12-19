@@ -26,11 +26,23 @@ try:
         )
 finally:
     sp.run(["docker", "rm", cid])
+# Keep bind-mounted build outputs removable by the Linux checkout owner.
+identity = []
+if hasattr(os, "getuid"):
+    identity = [
+        "--user",
+        f"{os.getuid()}:{os.getgid()}",
+        "--env",
+        "HOME=/tmp",
+        "--env",
+        "DOTNET_CLI_HOME=/tmp",
+    ]
 sp.run(
     [
         "docker",
         "run",
         "--rm",
+        *identity,
         "-v",
         str(src.resolve()) + ":/src",
         "-w",

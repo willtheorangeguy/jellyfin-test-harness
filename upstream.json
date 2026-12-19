@@ -1,0 +1,6 @@
+{
+  "image": "jellyfin/jellyfin:12.4.20261026-211555@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+  "platforms": "amd64 arm64",
+  "source": "https://github.com/jellyfin/jellyfin/tree/v12.4",
+  "sdk": "net10.0 with Jellyfin 12.4.0 assemblies"
+}

@@ -1,0 +1,34 @@
+services:
+  fixtures:
+    build: fixtures
+    network_mode: none
+    volumes: [media:/media]
+  server:
+    image: ${SERVER_IMAGE:-jellyfin/jellyfin:12.4.20261026-211555@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771}
+    environment:
+      TZ: UTC
+      JELLYFIN_PublishedServerUrl: http://server:8096
+    volumes:
+      - media:/media:ro
+      - state:/config
+      - ./runtime/${RUN}/plugins:/config/plugins/Orbit
+  runner: &client
+    image: python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704
+
+    working_dir: /work
+    volumes:
+      - ./runtime/${RUN}/secret:/secret:ro
+      - ./bootstrap:/work:ro
+      - ./fixtures/manifest.json:/manifest.json:ro
+      - ./runtime/${RUN}/client:/client
+    environment:
+      SERVER_URL: http://server:8096
+    entrypoint: [python, -u]
+
+networks:
+  default:
+    internal: true
+volumes:
+  state:
+  media:
+  metadata:

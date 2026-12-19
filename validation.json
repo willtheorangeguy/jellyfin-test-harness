@@ -1,0 +1,13 @@
+{
+  "project": "jellyfinharnesst7ebb4bff0f",
+  "passed": true,
+  "phase": "complete",
+  "image": "jellyfin/jellyfin:12.4.20261026-211555@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+  "architecture": "x86_64",
+  "version": "12.4.0",
+  "fixtures": {
+    "ef98bbe69816155224861bf3ef392558": "Copper Bay - S01E01 - Lantern",
+    "d7f0788bcdffea7e585fb08986f68d73": "Amber Orbit (2021)"
+  },
+  "negative": "route returned 404"
+}
